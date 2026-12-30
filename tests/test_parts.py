@@ -1,11 +1,12 @@
 """Checks every part with build123d. FreeCAD is not needed.   Run:  python -m pytest"""
+import importlib.util
 import math
 import subprocess
 import sys
 from pathlib import Path
 
 import pytest
-from build123d import GeomType, import_step
+from build123d import Align, Cylinder, GeomType, import_step
 
 EXAMPLES = Path(__file__).resolve().parents[1] / "examples"
 
@@ -44,3 +45,56 @@ def test_cable_clip(tmp_path):
     assert len(clip.solids()) == 1
     assert diameters(clip) == [4.3, 8.0, 12.0]
     assert clip.volume == pytest.approx(1591.18, abs=0.01)
+
+
+def load(folder):
+    """import examples/<folder>/<folder>.py"""
+    spec = importlib.util.spec_from_file_location(folder, EXAMPLES / folder / f"{folder}.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_drawer_knob():
+    m = load("drawer_knob")
+    knob = m.make_knob()
+    size = knob.bounding_box().size
+    assert len(knob.solids()) == 1
+    assert (size.X, size.Z) == pytest.approx((30, 25), abs=0.01)
+    assert min(diameters(knob)) == 3.3
+    assert knob.volume == pytest.approx(m.volume_by_hand(), abs=0.01)
+
+
+@pytest.mark.parametrize("height", [60, 90, 120])
+def test_door_hinge_follows_its_height(height):
+    m = load("door_hinge")
+    parts = m.make_hinge(height)
+    assert [len(p.solids()) for p in parts] == [1, 1, 1]
+    assert [p.bounding_box().size.Z for p in parts] == pytest.approx([height] * 3, abs=0.01)
+    assert sum(m.overlaps(parts)) == pytest.approx(0, abs=1e-6)
+
+
+def test_overlap_check_finds_a_collision():
+    m = load("door_hinge")
+    leaf_a, leaf_b, _ = m.make_hinge(60)
+    thick_pin = Cylinder(4, 60, align=(Align.CENTER, Align.CENTER, Align.MIN))
+    assert min(m.overlaps((leaf_a, leaf_b, thick_pin))[1:]) > 100
+
+
+def test_shelf_bracket_rounds_only_the_inside_edge():
+    m = load("shelf_bracket")
+    sharp, bracket = m.sharp_bracket(), m.make_bracket()
+    assert len(bracket.solids()) == 1
+    assert len(bracket.faces()) == len(sharp.faces()) + 1
+    assert bracket.volume - sharp.volume == pytest.approx((1 - math.pi / 4) * 10**2 * 30, abs=0.01)
+    assert m.edge_number(m.sharp_bracket(False)) != m.edge_number(sharp)      # why edge numbers are not safe
+
+
+@pytest.mark.parametrize("bolts", [4, 6, 8])
+def test_pipe_flange(bolts):
+    m = load("pipe_flange")
+    flange = m.make_flange(bolts)
+    holes = [f for f in flange.faces().filter_by(GeomType.CYLINDER) if round(2 * f.radius, 3) == 11]
+    assert len(holes) == bolts
+    assert flange.volume == pytest.approx(m.volume_by_hand(bolts), abs=0.01)
+    assert m.space_between_holes(bolts) > 11

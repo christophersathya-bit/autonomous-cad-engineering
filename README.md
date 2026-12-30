@@ -25,7 +25,7 @@ py -m venv .venv
 .venv\Scripts\python -m pytest
 ```
 
-The last command measures all parts and should end with `23 passed`.
+The last command measures all parts and should end with `27 passed`.
 
 * **build123d programs** run with the Python of this folder: `.venv\Scripts\python examples\cable_clip\cable_clip.py`
 * **FreeCAD programs** run inside FreeCAD: *File > Open* the `.py` file, then press the green Run button
@@ -48,8 +48,12 @@ All sizes are in millimeters.
 | [Hose adapter](examples/hose_adapter) | [adapter](examples/hose_adapter/hose_adapter_v1.py), [house rules](examples/hose_adapter/house_rules.md) | Rules in one file that an agent reads before every job | build123d |
 | [Tool holder](examples/tool_holder) | [holder](examples/tool_holder/tool_holder.py) | The same part as a program and built live in FreeCAD over MCP | build123d |
 | [Plant stand](examples/plant_stand) | [thick and thin legs](examples/plant_stand/plant_stand.py) | A bad change to try, compare and undo with Git | build123d |
+| [Adapter plate](examples/adapter_plate) | [plate and inspection](examples/adapter_plate/adapter_plate.py) | Comparing a file with its brief: three hidden errors | build123d |
+| [Belt pulley](examples/belt_pulley) | [pulley and bore test](examples/belt_pulley/belt_pulley.py) | A test on both sides of an edge, and an error that the volume does not show | build123d |
+| [Oil manifold](examples/oil_manifold) | [blocked and repaired](examples/oil_manifold/oil_manifold.py) | Filling the empty space to prove that two holes are connected | build123d |
+| [Shaft fits](examples/shaft_fits) | [turn, slide, press](examples/shaft_fits/shaft_fits.py) | Smallest and largest clearance of three standard fits | build123d |
 
-`spacer_ring_wrong.py` is wrong on purpose. Each folder also holds the parts as STEP and FreeCAD files, and STL where a mesh is useful.
+`spacer_ring_wrong.py`, `plate_with_errors.step` and `oil_manifold_blocked.step` are wrong on purpose. Each folder also holds the parts as STEP and FreeCAD files, and STL where a mesh is useful.
 
 ## Measured results
 
@@ -68,6 +72,10 @@ All sizes are in millimeters.
 | Hose adapter, wall at both ends | 2.5 mm (the rule asks for at least 2.4) |
 | Tool holder with a third hole of 12 and 18 mm | 61894.81 and 61046.58 mm³, the same in FreeCAD, build123d and by hand |
 | Plant stand with 14 and 3 mm legs | 107316.81 and 72068.14 mm³; the thin legs have 1/474 of the bending stiffness |
+| Plate with hidden errors | 7.5 instead of 8 thick; one hole 6.0 wide at x = 38.5 instead of 6.5 at x = 40 |
+| Pulley with a bore of 10.5 instead of 10 | only 0.45 % less volume, but the bore test fails |
+| Oil manifold, separate oil spaces | 2 in the blocked block, 1 in the repaired block |
+| 10 mm shaft: turns, slides, pressed in | clearance 13 to 43, 0 to 24 and -32 to -8 micrometers |
 
 ## Working with an agent
 

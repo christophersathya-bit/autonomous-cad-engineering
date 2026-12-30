@@ -9,6 +9,8 @@ An agent can write CAD code in seconds, and the picture can look perfect while t
 <img src="images/dome_coarse.png" width="45%" alt="Dome saved as a coarse triangle mesh">
 <img src="images/door_hinge.png" width="45%" alt="Door hinge with two leaves and a pin">
 <img src="images/pipe_flange.png" width="45%" alt="Pipe flange with six bolt holes">
+<img src="images/pipe_clamp.png" width="45%" alt="Pipe clamp made of two equal halves">
+<img src="images/tool_holder.png" width="45%" alt="Wall holder for four screwdrivers">
 </p>
 
 ## Quick start
@@ -23,7 +25,7 @@ py -m venv .venv
 .venv\Scripts\python -m pytest
 ```
 
-The last command measures all parts and should end with `16 passed`.
+The last command measures all parts and should end with `23 passed`.
 
 * **build123d programs** run with the Python of this folder: `.venv\Scripts\python examples\cable_clip\cable_clip.py`
 * **FreeCAD programs** run inside FreeCAD: *File > Open* the `.py` file, then press the green Run button
@@ -42,6 +44,10 @@ All sizes are in millimeters.
 | [Door hinge](examples/door_hinge) | [one number changes all](examples/door_hinge/door_hinge.py) | Named sizes: change the height, and knuckles and screws follow | build123d |
 | [Shelf bracket](examples/shelf_bracket) | [one rounded edge](examples/shelf_bracket/shelf_bracket.py) | Finding an edge by its position, not by its number | build123d |
 | [Pipe flange](examples/pipe_flange) | [4, 6 or 8 holes](examples/pipe_flange/pipe_flange.py) | Describe one hole, let a pattern repeat it | build123d |
+| [Pipe clamp](examples/pipe_clamp) | [brief and test](examples/pipe_clamp/pipe_clamp.py) | A short brief with numbers, and the test that checks each of them | build123d |
+| [Hose adapter](examples/hose_adapter) | [adapter](examples/hose_adapter/hose_adapter_v1.py), [house rules](examples/hose_adapter/house_rules.md) | Rules in one file that an agent reads before every job | build123d |
+| [Tool holder](examples/tool_holder) | [holder](examples/tool_holder/tool_holder.py) | The same part as a program and built live in FreeCAD over MCP | build123d |
+| [Plant stand](examples/plant_stand) | [thick and thin legs](examples/plant_stand/plant_stand.py) | A bad change to try, compare and undo with Git | build123d |
 
 `spacer_ring_wrong.py` is wrong on purpose. Each folder also holds the parts as STEP and FreeCAD files, and STL where a mesh is useful.
 
@@ -58,6 +64,10 @@ All sizes are in millimeters.
 | Door hinge, 60, 90 and 120 mm high | 3 solids each time, and no overlap between them |
 | Shelf bracket: place of the inside edge in the list | number 9 without holes, number 24 with holes |
 | Pipe flange with 4, 6 and 8 holes | 97226, 94945 and 92664 mm³, the same as by hand |
+| Pipe clamp against its brief | 8 of 8 checks pass, 2 mm between the halves |
+| Hose adapter, wall at both ends | 2.5 mm (the rule asks for at least 2.4) |
+| Tool holder with a third hole of 12 and 18 mm | 61894.81 and 61046.58 mm³, the same in FreeCAD, build123d and by hand |
+| Plant stand with 14 and 3 mm legs | 107316.81 and 72068.14 mm³; the thin legs have 1/474 of the bending stiffness |
 
 ## Working with an agent
 
@@ -66,13 +76,16 @@ All sizes are in millimeters.
 3. Ask for measurements, not only pictures.
 4. Check that the number of solids is what you expect.
 5. Ask for edges by position or direction, never by number: numbers change when the part changes.
-6. Decide yourself what must be checked, and approve the final part yourself.
+6. Write the brief with numbers, and let a test check every number. A sentence in a report is not a measurement.
+7. Keep your rules in one file that the agent reads before every job.
+8. Commit before every big change, so that you can go back.
+9. Decide yourself what must be checked, and approve the final part yourself.
 
 ## What was tested, and what was not
 
 * All programs ran with FreeCAD 1.1.3 and build123d 0.15.0 (Python 3.13) on Linux.
 * On Windows, making the private environment and installing build123d worked. The tests have not been run on a Windows computer yet.
-* No part has been printed or loaded yet. The grip of the cable clip and the strength of the shelf bracket are not proven.
+* No part has been printed or loaded yet. The grip of the cable clip and the strength of the shelf bracket are not proven, and the plant stand has no load test.
 * The pipe flange is a study part and does not follow a flange standard.
 
 ## Licence

@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 import pytest
-from build123d import Align, Cylinder, GeomType, import_step
+from build123d import Align, Cylinder, GeomType, export_step, import_step
 
 EXAMPLES = Path(__file__).resolve().parents[1] / "examples"
 
@@ -47,9 +47,9 @@ def test_cable_clip(tmp_path):
     assert clip.volume == pytest.approx(1591.18, abs=0.01)
 
 
-def load(folder):
-    """import examples/<folder>/<folder>.py"""
-    spec = importlib.util.spec_from_file_location(folder, EXAMPLES / folder / f"{folder}.py")
+def load(folder, file=None):
+    """import examples/<folder>/<file or folder>.py"""
+    spec = importlib.util.spec_from_file_location(folder, EXAMPLES / folder / f"{file or folder}.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -98,3 +98,45 @@ def test_pipe_flange(bolts):
     assert len(holes) == bolts
     assert flange.volume == pytest.approx(m.volume_by_hand(bolts), abs=0.01)
     assert m.space_between_holes(bolts) > 11
+
+
+def test_pipe_clamp_meets_its_brief():
+    m = load("pipe_clamp")
+    halves = m.make_clamp()
+    assert [len(h.solids()) for h in halves] == [1, 1]
+    assert halves[0].volume == pytest.approx(halves[1].volume, abs=0.01)
+    assert all(ok for *_, ok in m.check(halves))
+
+
+def test_pipe_clamp_check_finds_a_wrong_part():
+    m = load("pipe_clamp")
+    wrong = m.make_clamp(m.BRIEF | {"pipe_hole": 25.4})
+    assert not all(ok for *_, ok in m.check(wrong))
+
+
+def test_hose_adapter_follows_the_house_rules(tmp_path):
+    m = load("hose_adapter", "hose_adapter_v1")
+    export_step(m.make_adapter(), str(tmp_path / "a.step"))
+    part, sizes = m.measure(str(tmp_path / "a.step"))
+    assert len(part.solids()) == 1
+    assert sizes == [14, 19, 20, 25, 31]
+    assert min(19 - 14, 25 - 20) / 2 >= m.MIN_WALL
+    assert part.bounding_box().size.Z == pytest.approx(60, abs=0.01)
+
+
+@pytest.mark.parametrize("third", [12, 18])
+def test_tool_holder(third):
+    m = load("tool_holder")
+    holes = [(18, 12), (46, 12), (74, third), (102, 12)]
+    holder = m.make_holder(holes)
+    assert len(holder.solids()) == 1
+    assert holder.volume == pytest.approx(m.volume_by_hand(holes), abs=0.01)
+
+
+@pytest.mark.parametrize("leg", [14, 3])
+def test_plant_stand(leg):
+    m = load("plant_stand")
+    stand = m.make_stand(leg)
+    assert len(stand.solids()) == 1
+    assert m.leg_widths(stand) == [leg]
+    assert stand.bounding_box().size.Z == pytest.approx(68, abs=0.01)

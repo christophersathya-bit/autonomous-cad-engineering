@@ -140,3 +140,35 @@ def test_plant_stand(leg):
     assert len(stand.solids()) == 1
     assert m.leg_widths(stand) == [leg]
     assert stand.bounding_box().size.Z == pytest.approx(68, abs=0.01)
+
+
+def test_plate_inspection():
+    m = load("adapter_plate")
+    assert all(ok for *_, ok in m.inspect(m.make_plate()))
+    failed = [what for what, *_, ok in m.inspect(m.make_plate_with_errors()) if not ok]
+    assert failed == ["thickness", "hole at 40, 20"]
+
+
+def test_belt_pulley():
+    m = load("belt_pulley")
+    pulley = m.make_pulley()
+    assert len(pulley.solids()) == 1
+    assert diameters(pulley) == [4.2, 10.0, 24.0, 60.0]
+    assert pulley.bounding_box().size.Z == pytest.approx(22, abs=0.01)
+    assert m.bore_is_right(pulley)
+    wide = m.make_pulley(10.5)
+    assert not m.bore_is_right(wide)
+    assert 1 - wide.volume / pulley.volume < 0.005      # a volume test alone would not see it
+
+
+def test_oil_reaches_both_outlets():
+    m = load("oil_manifold")
+    assert len(m.oil_spaces(m.make_block(m.SHORT))) == 2
+    assert len(m.oil_spaces(m.make_block())) == 1
+
+
+def test_shaft_fits():
+    m = load("shaft_fits")
+    assert [m.clearance(s) for s in m.SHAFTS.values()] == [(13, 43), (0, 24), (-32, -8)]
+    bushing, shaft = m.make_pair()
+    assert bushing.distance_to(shaft) == pytest.approx(0.006, abs=1e-5)

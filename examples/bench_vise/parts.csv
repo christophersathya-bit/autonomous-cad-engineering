@@ -1,0 +1,6 @@
+item,part,qty,make_or_buy,spec_or_file,material,size_mm,volume_cm3,mass_g_solid,notes
+1,fixed_body,1,print,fixed_body.stl,PLA/PETG,100.0 x 90.0 x 35.0,91.8,114,print base-down; drop nut into top pocket
+2,sliding_jaw,1,print,sliding_jaw.stl,PLA/PETG,15.0 x 60.0 x 30.7,24.2,30,print clamping face down; key has 0.3 free space in guide
+3,threaded_rod,1,buy,"M8 threaded rod, length 130",steel,D8 x 130,,,cut to length; deburr the tip
+4,hex_nut,1,buy,M8 hex nut (ISO 4032),steel,AF 13 x 6.5,,,sits in hex pocket of rear block
+5,mounting_screw,2,buy,"table screw, shank <= 5, head <= D9.5",steel,e.g. 5 x 20 wood screw or M5 x 20 + nut,,,through the two D5.5 counterbored holes

@@ -1,0 +1,17 @@
+item,part,description,size,qty,material,make_buy,unit_mass_g
+1,base,Base plate 274 x 100 x 8,,1,Al 6061,make,609.3
+2,idler_block,"Idler end block, 608 pocket",,1,Al 6061,make,198.5
+3,motor_block,"Motor end block, NEMA 17 face",,1,Al 6061,make,372.3
+4,carriage,"Carriage 60 x 90 x 38, flat top",,1,Al 6061,make,438.1
+5,nut,"T8 flanged nut, lead 8",,1,brass,buy,12.9
+6,screw,"Lead screw T8, lead 8",D8 x 253.5,1,steel,buy,100.0
+7,bearing_608,Ball bearing 608 (8 x 22 x 7),,1,steel,buy,18.1
+8,coupling,"Coupling 5 -> 8, D19 x 25",,1,Al 6061,buy,16.8
+9,motor,"Stepper NEMA 17, 42.3 sq x 40",,1,steel,buy,571.2
+10,rail,"Linear rod 8 h6, hardened",D8 x 254,2,steel,buy,100.2
+11,lm8uu,Linear bearing LM8UU 8 x 15 x 24,,4,steel,buy,23.8
+12,fastener,M3 x 12 socket head,motor to motor block,4,steel,buy,
+13,fastener,M3 x 10 socket head,nut flange to carriage,4,steel,buy,
+14,fastener,M3 x 6 grub screw,rail clamps,4,steel,buy,
+15,fastener,M5 x 16 socket head,end blocks to base,4,steel,buy,
+16,fastener,Shaft collar D8,axial lock of screw at 608,2,steel,buy,

@@ -1,5 +1,7 @@
 """A small stress check with FreeCAD's FEM tools: gmsh makes the mesh, CalculiX solves it."""
-import FreeCAD as App, Part, ObjectsFem, tempfile
+import contextlib, io, tempfile
+
+import FreeCAD as App, Part, ObjectsFem
 from femmesh.gmshtools import GmshTools
 from femtools.ccxtools import FemToolsCcx
 
@@ -12,9 +14,16 @@ def end_face(shape, axis, side):
     return "Face%d" % (1 + [f.isSame(best) for f in shape.Faces].index(True))
 
 
+def look():
+    """show the whole part"""
+    if App.GuiUp:
+        import FreeCADGui as Gui
+        view = Gui.ActiveDocument.ActiveView; view.viewIsometric(); view.fitAll(); Gui.updateGui()
+
+
 def run(step, fixed=("x", "min"), push=("x", "max"), newton=100, mesh=5, show=True):
     """fix one end, push the other end down; returns (largest stress in MPa, way down in mm)"""
-    doc = App.newDocument("Stress"); part = doc.addObject("Part::Feature", "Part"); part.Shape = Part.read(step)
+    doc = App.newDocument("Stress"); part = doc.addObject("Part::Feature", "Part"); part.Shape = Part.read(step); run.busy = True; look()
     an = ObjectsFem.makeAnalysis(doc, "Analysis"); solver = ObjectsFem.makeSolverCalculiXCcxTools(doc)
     solver.GeometricalNonlinearity = "linear"; solver.SplitInputWriter = False; an.addObject(solver)
     mat = ObjectsFem.makeMaterialSolid(doc, "Steel"); m = mat.Material
@@ -26,12 +35,13 @@ def run(step, fixed=("x", "min"), push=("x", "max"), newton=100, mesh=5, show=Tr
     grid = ObjectsFem.makeMeshGmsh(doc, "Mesh"); grid.Shape = part; grid.CharacteristicLengthMax = "%g mm" % mesh; grid.ElementOrder = "2nd"
     an.addObject(grid); doc.recompute(); GmshTools(grid).create_mesh()
     fea = FemToolsCcx(an, solver); fea.update_objects(); fea.setup_working_dir(tempfile.mkdtemp()); fea.setup_ccx()
-    fea.write_inp_file(); fea.ccx_run(); fea.load_results()
+    with contextlib.redirect_stdout(io.StringIO()):
+        fea.write_inp_file(); fea.ccx_run(); fea.load_results()
     res = [o for o in doc.Objects if o.isDerivedFrom("Fem::FemResultObject")][0]
     out = round(max(res.vonMises), 1), round(-min(v.z for v in res.DisplacementVectors), 3)
     if show and App.GuiUp:
         ref.ViewObject.hide(); part.ViewObject.hide(); fix.ViewObject.hide(); force.ViewObject.hide()
         grid.ViewObject.hide(); colours = doc.addObject("Fem::FemPostPipeline", "Colours"); an.addObject(colours); colours.load(res)
-        v = colours.ViewObject; v.DisplayMode = "Surface"; v.Field = "von Mises Stress"; doc.recompute()
-    run.last = res, grid
+        v = colours.ViewObject; v.DisplayMode = "Surface"; v.Field = "von Mises Stress"; doc.recompute(); look()
+    run.last, run.busy = (res, grid), False
     return out
